@@ -1,0 +1,9 @@
+Register multiple users. (Entity : User, contains id, name,  metadata.)
+Automatically create one wallet per user(Entity wallet_details(DB, Hashmap(in-mem)).(concurrent) hashmap<userId, walletMetadata>
+Maintain the current wallet balance.(field wallet)
+Support credit and debit operations.(operations inter face)
+Record every successful transaction.(transactions entity if needed)
+Reject transactions with insufficient funds or invalid amounts.(part of debit operation impl)
+Prevent duplicate processing using an idempotency key.(key should be a random uuid & its sent from the caller or initiatior of transaction.)
+Return the original transaction when a request is retried.
+
