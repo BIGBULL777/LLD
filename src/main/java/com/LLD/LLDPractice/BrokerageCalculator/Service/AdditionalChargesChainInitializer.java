@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -14,27 +15,25 @@ import java.util.Map;
 @Component
 public class AdditionalChargesChainInitializer {
 
-    @Autowired
-    List<AdditionalChargesInterface> chain;
+    private List<AdditionalChargesInterface> chain;
 
+    @Autowired
     public void init(List<AdditionalChargesInterface> handlers) {
         this.chain = List.copyOf(handlers);
     }
 
-    public Map<AdditionalCharges, Double> applyCharges(
-            Trade trade) {
+    public Map<AdditionalCharges, BigDecimal> applyCharges(
+            Trade trade, BigDecimal brokerage) {
 
-        Map<AdditionalCharges, Double> charges =
+        Map<AdditionalCharges, BigDecimal> charges =
                 new EnumMap<>(AdditionalCharges.class);
 
         for (AdditionalChargesInterface handler : chain) {
-
-            Double amount = handler.calculateAdditionalCharges(trade.getTradeAmount());
-
-            charges.put(handler.getAdditionalChargesType(), amount);
+            BigDecimal amount = handler.calculateAdditionalCharges(trade, brokerage);
+            charges.put(handler.getAdditionalChargesType(),
+                    amount.setScale(2, RoundingMode.HALF_UP));
         }
 
         return charges;
     }
-
 }
