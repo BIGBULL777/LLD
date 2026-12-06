@@ -1,5 +1,6 @@
 package com.LLD.LLDPractice.DigitalWallet.WalletService;
 
+import com.LLD.LLDPractice.DigitalWallet.Classes.WalletDetails;
 import com.LLD.LLDPractice.DigitalWallet.WalletOperation;
 
 public class DebitCashFromWallet implements  WalletOperations{
@@ -7,7 +8,12 @@ public class DebitCashFromWallet implements  WalletOperations{
         return WalletOperation.DEBIT;
     }
 
-    public synchronized Long performOperation(String walletId, String userId, Long amount) {
-        return 0L;
+    public boolean performOperation(WalletDetails walletDetails, Long amount) {
+        if (walletDetails.getBalance() - amount <= 0) {
+            return false;
+        }
+        Long currentBalance =  walletDetails.getBalance();
+        walletDetails.setBalance(currentBalance - amount);
+        return true;
     }
 }
