@@ -19,22 +19,24 @@ public class LRU {
     }
 
 
-    public Long get(String key) {
+    public synchronized Long get(String key) {
+
         Node node = cache.get(key);
+
         if (node == null) {
             return null;
-        } else {
-            node = removeNodeFromHead();
-            insertNewNodeAtTheEnd(node);
         }
-        return node.getValue();
 
+        removeNode(node);
+        insertNewNodeAtTheEnd(node);
+
+        return node.getValue();
     }
 
     public synchronized void put(String key, Long value) {
         if (cache.size() >= capacity) {
-            removeNodeFromHead();
-
+            Node nodeRemoved =  removeNodeFromHead();
+            cache.remove(nodeRemoved.getKey());
         }
         Node node = new Node(key, value, null, null);
         cache.put(key, node);
@@ -52,7 +54,12 @@ public class LRU {
     private Node removeNodeFromHead() {
         Node nodeToBeRemoved = headNode.getNext();
         headNode.setNext(nodeToBeRemoved.getNext());
-        nodeToBeRemoved.setPrev(headNode);
+        nodeToBeRemoved.getNext().setPrev(headNode);
         return nodeToBeRemoved;
+    }
+
+    private void removeNode(Node node) {
+        node.getPrev().setNext(node.getNext());
+        node.getNext().setPrev(node.getPrev());
     }
 }
