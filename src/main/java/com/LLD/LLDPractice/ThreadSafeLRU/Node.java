@@ -2,15 +2,16 @@ package com.LLD.LLDPractice.ThreadSafeLRU;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+
+import java.util.Date;
 
 @AllArgsConstructor
-@NoArgsConstructor
 @Data
 public class Node {
-    private String key;
-    private Long value;
-    private Node next;
-    private Node prev;
+    private  String key;
+    private  Long value;
+    private  Node next;
+    private  Node prev;
+    private  Date expiresAt;
 
 }

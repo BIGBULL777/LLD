@@ -1,19 +1,19 @@
 package com.LLD.LLDPractice.ThreadSafeLRU;
 
+import java.util.Date;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class LRU {
 
-    public ConcurrentHashMap<String, Node> cache = new ConcurrentHashMap<>();
+    public final ConcurrentHashMap<String, Node> cache = new ConcurrentHashMap<>();
 
-    Node headNode = new Node("-1", -1L, null, null);
-    Node tailNode = new Node("-1", 1L, null, null);
+    final Node headNode = new Node("-1", -1L, null, null, null);
+    final Node tailNode = new Node("-1", 1L, null, null, null);
 
     int capacity;
 
     public LRU(int capacity) {
         this.capacity = capacity;
-        this.cache = new ConcurrentHashMap<>(capacity);
         headNode.setNext(tailNode);
         tailNode.setPrev(headNode);
     }
@@ -26,18 +26,23 @@ public class LRU {
         if (node == null) {
             return null;
         }
-
+        if (node.getExpiresAt().before(new Date())) {
+            removeNode(node);
+            cache.remove(key);
+            return -1L;
+        }
         removeNode(node);
         insertNewNodeAtTheEnd(node);
 
         return node.getValue();
     }
 
-    public synchronized void put(String key, Long value) {
+    public synchronized void put(String key, Long value, Date expiresAt) {
         Node existingNode = cache.get(key);
 
         if (existingNode != null) {
             existingNode.setValue(value);
+            existingNode.setExpiresAt(expiresAt);
 
             removeNode(existingNode);
             insertNewNodeAtTheEnd(existingNode);
@@ -45,13 +50,12 @@ public class LRU {
             return;
         }
         if (cache.size() >= capacity) {
-            Node nodeRemoved =  removeNodeFromHead();
+            Node nodeRemoved = removeNodeFromHead();
             cache.remove(nodeRemoved.getKey());
         }
-        Node node = new Node(key, value, null, null);
+        Node node = new Node(key, value, null, null, expiresAt);
         cache.put(key, node);
         insertNewNodeAtTheEnd(node);
-
     }
 
     private void insertNewNodeAtTheEnd(Node node) {
