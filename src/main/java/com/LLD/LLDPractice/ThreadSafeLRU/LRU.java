@@ -34,6 +34,16 @@ public class LRU {
     }
 
     public synchronized void put(String key, Long value) {
+        Node existingNode = cache.get(key);
+
+        if (existingNode != null) {
+            existingNode.setValue(value);
+
+            removeNode(existingNode);
+            insertNewNodeAtTheEnd(existingNode);
+
+            return;
+        }
         if (cache.size() >= capacity) {
             Node nodeRemoved =  removeNodeFromHead();
             cache.remove(nodeRemoved.getKey());
